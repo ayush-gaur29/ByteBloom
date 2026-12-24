@@ -69,7 +69,7 @@ export function Navbar() {
             <Button
               to="/contact"
               variant="forest"
-              className="hidden px-5 py-2.5 text-xs sm:inline-flex"
+              className="hidden px-5 py-2.5 text-xs lg:inline-flex"
             >
               Let&apos;s Talk
             </Button>
