@@ -40,24 +40,29 @@ export function HeroSection() {
           alt="ByteBloom Studio futuristic white and neon-lime digital sculpture"
           className="h-full w-full select-none object-cover object-center"
         />
+        {/* Mobile-only readability scrim so text stays crisp over the helmet */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(245,247,242,0.78)_0%,rgba(245,247,242,0.52)_48%,rgba(245,247,242,0.88)_100%)] lg:hidden"
+        />
       </motion.div>
 
       {/* Main Poster Canvas */}
       <div className="relative z-10 mx-auto my-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 sm:px-6 lg:px-8">
-        <div className="relative flex min-h-[520px] flex-col items-center justify-center py-6 lg:min-h-[600px]">
+        <div className="relative flex min-h-[460px] flex-col items-start justify-center py-4 sm:py-6 lg:min-h-[600px] lg:items-center">
 
           {/* Overlapping Left-to-Center Massive Display Headline (Like "BRAND +" in Reference 2) */}
           <motion.div
             variants={heroTextStagger}
             initial="hidden"
             animate="visible"
-            className="relative z-20 -mt-10 w-full text-left lg:pointer-events-none lg:absolute lg:left-0 lg:top-[22%] lg:mt-0 lg:max-w-xl lg:-translate-x-8 xl:-translate-x-14 2xl:-translate-x-20"
+            className="relative z-20 w-full text-left lg:pointer-events-none lg:absolute lg:left-0 lg:top-[22%] lg:mt-0 lg:max-w-xl lg:-translate-x-8 xl:-translate-x-14 2xl:-translate-x-20"
           >
             <motion.div
               variants={heroLineReveal}
               className="flex items-start gap-2"
             >
-              <h1 className="font-display text-4xl font-bold uppercase leading-[0.94] tracking-tight text-[#0B1912] sm:text-5xl lg:text-[3.75rem]">
+              <h1 className="font-display text-[2.15rem] font-bold uppercase leading-[0.96] tracking-tight text-[#0B1912] sm:text-5xl lg:text-[3.75rem]">
                 We turn{' '}
                 <span className="bg-[#C8FF00] px-2 text-[#0B1912]">
                   bold ideas
@@ -79,9 +84,9 @@ export function HeroSection() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.45, duration: 0.7, ease: EASE_PREMIUM }}
-            className="pointer-events-none relative z-20 mt-4 hidden lg:block lg:absolute lg:left-[19%] lg:top-[59%] xl:left-[20%]"
+            className="pointer-events-none relative z-20 mt-3 lg:mt-0 lg:absolute lg:left-[19%] lg:top-[59%] xl:left-[20%]"
           >
-            <span className="font-display text-xl font-bold italic tracking-[0.18em] text-[#0B1912] bg-[#C8FF00] px-3 py-0.5 shadow-sm">
+            <span className="font-display text-base font-bold italic tracking-[0.18em] text-[#0B1912] bg-[#C8FF00] px-3 py-0.5 shadow-sm sm:text-xl">
               THAT BLOOM
             </span>
           </motion.div>
@@ -91,7 +96,7 @@ export function HeroSection() {
             variants={heroTextStagger}
             initial="hidden"
             animate="visible"
-            className="relative z-20 mt-8 w-full max-w-[340px] self-end lg:absolute lg:right-0 lg:top-[50%] lg:mt-0 lg:translate-x-10 xl:translate-x-16 2xl:translate-x-24"
+            className="relative z-20 mt-6 w-full rounded-2xl border border-[#0B1912]/10 bg-[#F5F7F2]/88 p-5 shadow-sm backdrop-blur-md lg:absolute lg:right-0 lg:top-[50%] lg:mt-0 lg:max-w-[340px] lg:self-end lg:translate-x-10 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none xl:translate-x-16 2xl:translate-x-24"
           >
             {/* Pixel-square accent (Reference 2) */}
             <div className="mb-3 flex justify-end gap-1" aria-hidden="true">
