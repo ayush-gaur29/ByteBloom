@@ -66,13 +66,15 @@ export function Navbar() {
 
           {/* Desktop CTA & Mobile Toggle */}
           <div className="flex items-center gap-3">
-            <Button
-              to="/contact"
-              variant="forest"
-              className="hidden px-5 py-2.5 text-xs lg:inline-flex"
-            >
-              Let&apos;s Talk
-            </Button>
+            <div className="hidden lg:block">
+              <Button
+                to="/contact"
+                variant="forest"
+                className="px-5 py-2.5 text-xs"
+              >
+                Let&apos;s Talk
+              </Button>
+            </div>
 
             <button
               type="button"
