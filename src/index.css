@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #0B1912;
+  --color-forest-light: #12271C;
+  --color-forest-elevated: #142C20;
+  --color-lime: #C8FF00;
+  --color-lime-soft: #D8FF4D;
+  --color-green: #185A38;
+  --color-green-deep: #114229;
+  --color-green-muted: #246E48;
+  --color-soft-white: #F5F7F2;
+  --color-soft-white-alt: #ECF0E6;
+  --color-ink-muted: #93A89C;
+  --color-ink-dark-muted: #42594D;
+
+  --font-display: "Space Grotesk", sans-serif;
+  --font-heading: "Sora", sans-serif;
+  --font-sans: "Manrope", sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F5F7F2;
+    color: #0B1912;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+}
+
+/* Subtle architectural grid overlays */
+.bg-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(200, 255, 0, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(200, 255, 0, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(11, 25, 18, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 25, 18, 0.055) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-grid-green {
+  background-image:
+    linear-gradient(to right, rgba(245, 247, 242, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 247, 242, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Marquee animation */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0B1912;
+}
+::-webkit-scrollbar-thumb {
+  background: #185A38;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C8FF00;
+}
