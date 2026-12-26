@@ -83,42 +83,70 @@ export function ContactSection() {
             </div>
 
             <div className="mt-10 space-y-4 border-t border-[#0B1912]/15 pt-8">
-              <div className="flex items-center gap-3.5">
+              <a
+                href={`mailto:${STUDIO_INFO.emailPlaceholder}`}
+                className="group flex items-center gap-3.5 transition-opacity hover:opacity-80"
+              >
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B1912] text-[#C8FF00]">
                   <Mail className="h-4 w-4" />
                 </span>
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0B1912]/65">
-                    Email Placeholder
+                    Email
                   </p>
                   <p className="font-display text-sm font-bold text-[#0B1912]">
                     {STUDIO_INFO.emailPlaceholder}
                   </p>
                 </div>
-              </div>
+              </a>
 
-              <div className="flex items-center gap-3.5">
+              <a
+                href={`tel:${STUDIO_INFO.whatsappPlaceholder}`}
+                className="group flex items-center gap-3.5 transition-opacity hover:opacity-80"
+              >
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B1912] text-[#C8FF00]">
                   <MessageSquare className="h-4 w-4" />
                 </span>
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0B1912]/65">
-                    WhatsApp Placeholder
+                    Phone / WhatsApp
                   </p>
                   <p className="font-display text-sm font-bold text-[#0B1912]">
                     {STUDIO_INFO.whatsappPlaceholder}
                   </p>
                 </div>
-              </div>
+              </a>
 
-              <div className="flex flex-wrap gap-2 pt-3">
+              <div className="flex flex-wrap items-center gap-2.5 pt-3">
                 {STUDIO_INFO.socials.map((social) => (
                   <a
                     key={social.label}
                     href={social.path}
-                    className="rounded-full border border-[#0B1912]/20 bg-[#0B1912]/8 px-3.5 py-1.5 text-xs font-semibold text-[#0B1912] transition-colors hover:bg-[#0B1912] hover:text-[#C8FF00]"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={social.label}
+                    title={social.label}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#0B1912]/20 bg-[#0B1912]/8 text-[#0B1912] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0B1912] hover:text-[#C8FF00]"
                   >
-                    {social.label}
+                    {social.id === 'instagram' && (
+                      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                      </svg>
+                    )}
+                    {social.id === 'linkedin' && (
+                      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                        <rect width="4" height="12" x="2" y="9" />
+                        <circle cx="4" cy="4" r="2" />
+                      </svg>
+                    )}
+                    {social.id === 'whatsapp' && (
+                      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                      </svg>
+                    )}
                   </a>
                 ))}
               </div>
@@ -272,8 +300,10 @@ export function ContactSection() {
 
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                   <Button type="submit" variant="forest" showArrow={false}>
-                    <span>Start a Project</span>
-                    <Send className="h-4 w-4" />
+                    <span className="inline-flex items-center gap-2">
+                      <span>Start a Project</span>
+                      <Send className="h-4 w-4" />
+                    </span>
                   </Button>
                   <span className="font-mono text-[11px] text-[#42594D]">
                     Frontend demo form • No external submission

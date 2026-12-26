@@ -10,13 +10,12 @@ export const NAV_LINKS = [
 export const STUDIO_INFO = {
   name: 'ByteBloom Studio',
   tagline: 'Independent Creative Technology & Web Development Agency',
-  emailPlaceholder: 'hello@bytebloom.studio',
-  whatsappPlaceholder: '+1 (555) 019-2834',
+  emailPlaceholder: 'bytebloomstudio0@gmail.com',
+  whatsappPlaceholder: '9557565452',
   location: 'Remote-First • Global Delivery',
   socials: [
-    { label: 'Instagram', handle: '@bytebloom.studio', path: '/contact' },
-    { label: 'LinkedIn', handle: 'ByteBloom Studio', path: '/contact' },
-    { label: 'GitHub', handle: 'bytebloom-studio', path: '/contact' },
-    { label: 'Dribbble', handle: 'bytebloom', path: '/contact' },
+    { id: 'instagram', label: 'Instagram', handle: '@bytebloom.studio', path: 'https://www.instagram.com/' },
+    { id: 'linkedin', label: 'LinkedIn', handle: 'ByteBloom Studio', path: 'https://www.linkedin.com/' },
+    { id: 'whatsapp', label: 'WhatsApp', handle: '9557565452', path: 'https://wa.me/919557565452' },
   ],
 };

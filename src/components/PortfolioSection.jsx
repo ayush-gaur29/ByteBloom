@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Layers, X } from 'lucide-react';
-import { fadeInUp, VIEWPORT_CONFIG } from '../animations/variants';
+import { EASE_PREMIUM, fadeInUp, VIEWPORT_CONFIG } from '../animations/variants';
 import { PROJECTS } from '../data/projects';
 import { cn } from '../utils/cn';
 import { ProjectMockup } from './ProjectMockup';
@@ -10,19 +10,25 @@ import { SectionLabel } from './ui/SectionLabel';
 
 export function PortfolioSection() {
   const [selectedProject, setSelectedProject] = useState(null);
+  const [activeCategory, setActiveCategory] = useState('All');
+
+  const categories = ['All', ...Array.from(new Set(PROJECTS.map((p) => p.industry)))];
 
   const featuredProject = PROJECTS.find((p) => p.featured) || PROJECTS[0];
-  const remainingProjects = PROJECTS.filter((p) => p.id !== featuredProject.id);
+  const filteredProjects =
+    activeCategory === 'All'
+      ? PROJECTS.filter((p) => p.id !== featuredProject.id)
+      : PROJECTS.filter((p) => p.industry === activeCategory);
 
   return (
     <section
       id="work"
-      className="relative overflow-hidden bg-[#F5F7F2] py-24 text-[#0B1912] sm:py-32"
+      className="relative overflow-hidden bg-[#ECF0E6] py-20 text-[#0B1912] sm:py-28"
     >
       <div className="bg-grid-light pointer-events-none absolute inset-0 opacity-50" />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Header */}
+        {/* Category Filter Bar */}
         <motion.div
           variants={fadeInUp}
           initial="hidden"
@@ -31,28 +37,60 @@ export function PortfolioSection() {
           className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end"
         >
           <div>
-            <SectionLabel tone="light">SELECTED PROJECTS</SectionLabel>
-            <h2 className="mt-5 max-w-2xl font-display text-3xl font-bold leading-[1.08] tracking-tight text-[#0B1912] sm:text-5xl">
-              Good ideas deserve{' '}
-              <span className="underline decoration-[#C8FF00] decoration-4 underline-offset-8">
-                great execution.
+            <SectionLabel tone="light">PORTFOLIO ARCHIVE</SectionLabel>
+            <h2 className="mt-4 max-w-2xl font-display text-3xl font-bold leading-[1.08] tracking-tight text-[#0B1912] sm:text-5xl">
+              Crafted across{' '}
+              <span className="inline-block rounded-lg bg-[#0B1912] px-2.5 py-0.5 text-[#C8FF00]">
+                industries.
               </span>
             </h2>
           </div>
-          <p className="max-w-md text-sm leading-relaxed text-[#42594D] sm:text-base">
-            Explore our industry demonstration concepts showcasing how ByteBloom
-            Studio architects storefronts, web applications, and digital platforms.
-          </p>
+
+          <div
+            role="tablist"
+            aria-label="Filter projects by category"
+            className="flex flex-wrap gap-2"
+          >
+            {categories.map((category) => {
+              const isActive = activeCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveCategory(category)}
+                  className={cn(
+                    'relative rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-colors cursor-pointer',
+                    isActive
+                      ? 'text-[#C8FF00]'
+                      : 'border border-[#0B1912]/12 bg-white/80 text-[#42594D] hover:border-[#0B1912]/30 hover:text-[#0B1912]'
+                  )}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="workFilterPill"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-[#0B1912]"
+                    />
+                  )}
+                  <span className="relative z-10">{category}</span>
+                </button>
+              );
+            })}
+          </div>
         </motion.div>
 
-        {/* Featured Project */}
-        <motion.article
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={VIEWPORT_CONFIG}
-          className="group mt-14 grid items-center gap-8 rounded-3xl border border-[#0B1912]/12 bg-white p-6 shadow-[0_20px_50px_rgba(11,25,18,0.06)] lg:grid-cols-12 lg:p-10"
-        >
+        {/* Featured Project (shown when All is active) */}
+        {activeCategory === 'All' && (
+          <motion.article
+            variants={fadeInUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_CONFIG}
+            whileHover={{ y: -4, transition: { duration: 0.25, ease: EASE_PREMIUM } }}
+            className="group mt-12 grid items-center gap-8 rounded-3xl border border-[#0B1912]/12 bg-white p-6 shadow-[0_20px_50px_rgba(11,25,18,0.06)] lg:grid-cols-12 lg:p-10"
+          >
           <div className="lg:col-span-7">
             <ProjectMockup
               type={featuredProject.mockupType}
@@ -101,23 +139,32 @@ export function PortfolioSection() {
               </Button>
             </div>
           </div>
-        </motion.article>
+          </motion.article>
+        )}
 
-        {/* Alternating Editorial Project Grid */}
-        <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
-          {remainingProjects.map((project, index) => (
-            <motion.article
-              key={project.id}
-              variants={fadeInUp}
-              custom={index * 0.05}
-              initial="hidden"
-              whileInView="visible"
-              viewport={VIEWPORT_CONFIG}
-              className={cn(
-                'group flex flex-col justify-between rounded-3xl border border-[#0B1912]/12 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#185A38]/40 hover:shadow-[0_20px_50px_rgba(11,25,18,0.08)] sm:p-7',
-                index % 3 === 0 ? 'md:translate-y-0' : ''
-              )}
-            >
+        {/* Animated Filtered Project Grid */}
+        <motion.div layout className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
+          <AnimatePresence mode="popLayout">
+            {filteredProjects.map((project, index) => (
+              <motion.article
+                key={project.id}
+                layout
+                initial={{ opacity: 0, y: 20, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{
+                  duration: 0.4,
+                  delay: index * 0.04,
+                  ease: EASE_PREMIUM,
+                }}
+                whileHover={{
+                  y: -5,
+                  transition: { duration: 0.25, ease: EASE_PREMIUM },
+                }}
+                className={cn(
+                  'group flex flex-col justify-between rounded-3xl border border-[#0B1912]/12 bg-white p-6 transition-colors duration-300 hover:border-[#185A38]/40 hover:shadow-[0_20px_50px_rgba(11,25,18,0.08)] sm:p-7'
+                )}
+              >
               <div>
                 <ProjectMockup type={project.mockupType} title={project.title} />
 
@@ -166,8 +213,9 @@ export function PortfolioSection() {
                 </button>
               </div>
             </motion.article>
-          ))}
-        </div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       </div>
 
       {/* Interactive Project Modal */}

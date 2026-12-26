@@ -7,7 +7,7 @@ export function StudioIntroSection() {
   return (
     <section
       id="about"
-      className="relative overflow-hidden bg-[#F5F7F2] py-24 text-[#0B1912] sm:py-32"
+      className="relative overflow-hidden bg-[#ECF0E6] py-20 text-[#0B1912] sm:py-28"
     >
       <div className="bg-grid-light pointer-events-none absolute inset-0 opacity-60" />
 
@@ -21,21 +21,18 @@ export function StudioIntroSection() {
             viewport={VIEWPORT_CONFIG}
             className="lg:col-span-6"
           >
-            <SectionLabel tone="light">WHO WE ARE</SectionLabel>
+            <SectionLabel tone="light">OUR PHILOSOPHY</SectionLabel>
 
             <h2 className="mt-6 font-display text-3xl font-bold leading-[1.08] tracking-tight text-[#0B1912] sm:text-5xl">
-              Creative thinking.
-              <br />
-              Technical precision.
-              <br />
-              <span className="inline-block rounded-lg bg-[#0B1912] px-3 py-1 text-[#C8FF00] mt-1">
-                Digital growth.
+              Where craft meets{' '}
+              <span className="mt-1 inline-block rounded-lg bg-[#0B1912] px-3 py-1 text-[#C8FF00]">
+                digital growth.
               </span>
             </h2>
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-[#42594D] sm:text-lg">
-              ByteBloom Studio brings design and development together to create
-              meaningful digital solutions for modern businesses.
+              We don&apos;t separate aesthetics from engineering—every visual
+              decision is paired with fast, accessible, maintainable code.
             </p>
 
             {/* Custom Architectural SVG Composition */}

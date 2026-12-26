@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
-import { NAV_LINKS } from '../data/navigation';
+import { NAV_LINKS, STUDIO_INFO } from '../data/navigation';
 import { useScrollPosition } from '../hooks/useScrollPosition';
 import { BrandLogo } from './ui/BrandLogo';
 import { Button } from './ui/Button';
@@ -68,7 +68,7 @@ export function Navbar() {
           <div className="flex items-center gap-3">
             <div className="hidden lg:block">
               <Button
-                to="/contact"
+                href={`mailto:${STUDIO_INFO.emailPlaceholder}`}
                 variant="forest"
                 className="px-5 py-2.5 text-xs"
               >
@@ -128,7 +128,7 @@ export function Navbar() {
               </ul>
               <div className="mt-5 border-t border-[#0B1912]/10 pt-5">
                 <Button
-                  to="/contact"
+                  href={`mailto:${STUDIO_INFO.emailPlaceholder}`}
                   variant="forest"
                   onClick={() => setMobileOpen(false)}
                   className="w-full justify-center"

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { fadeInUp, VIEWPORT_CONFIG } from '../animations/variants';
+import { AnimatePresence, motion } from 'framer-motion';
+import { EASE_PREMIUM, fadeInUp, VIEWPORT_CONFIG } from '../animations/variants';
 import { TECH_CATEGORIES } from '../data/techStack';
 import { cn } from '../utils/cn';
 import { SectionLabel } from './ui/SectionLabel';
@@ -8,15 +8,21 @@ import { SectionLabel } from './ui/SectionLabel';
 export function TechStackSection() {
   const [activeCategory, setActiveCategory] = useState('all');
 
-  const visibleCategories =
+  const visibleItems =
     activeCategory === 'all'
-      ? TECH_CATEGORIES
-      : TECH_CATEGORIES.filter((cat) => cat.id === activeCategory);
+      ? TECH_CATEGORIES.flatMap((cat) =>
+          cat.items.map((item) => ({ ...item, categoryLabel: cat.label }))
+        )
+      : TECH_CATEGORIES.filter((cat) => cat.id === activeCategory).flatMap((cat) =>
+          cat.items.map((item) => ({ ...item, categoryLabel: cat.label }))
+        );
+
+  const activeCategoryMeta = TECH_CATEGORIES.find((cat) => cat.id === activeCategory);
 
   return (
     <section
       id="tech"
-      className="relative overflow-hidden bg-[#0B1912] py-24 text-[#F5F7F2] sm:py-32"
+      className="relative overflow-hidden bg-[#0B1912] py-20 text-[#F5F7F2] sm:py-24"
     >
       <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-75" />
 
@@ -26,14 +32,19 @@ export function TechStackSection() {
           initial="hidden"
           whileInView="visible"
           viewport={VIEWPORT_CONFIG}
-          className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end"
+          className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end"
         >
           <div>
             <SectionLabel tone="dark">TECHNOLOGY ECOSYSTEM</SectionLabel>
-            <h2 className="mt-5 max-w-2xl font-display text-3xl font-bold leading-[1.08] tracking-tight text-[#F5F7F2] sm:text-5xl">
+            <h2 className="mt-4 max-w-2xl font-display text-3xl font-bold leading-[1.08] tracking-tight text-[#F5F7F2] sm:text-4xl">
               Built with technologies that{' '}
               <span className="text-[#C8FF00]">move ideas forward.</span>
             </h2>
+            <p className="mt-3 max-w-xl text-sm text-[#93A89C]">
+              {activeCategoryMeta
+                ? activeCategoryMeta.description
+                : 'A modern, battle-tested stack chosen for speed, maintainability, and scale.'}
+            </p>
           </div>
 
           {/* Interactive Category Filter */}
@@ -42,75 +53,83 @@ export function TechStackSection() {
               type="button"
               onClick={() => setActiveCategory('all')}
               className={cn(
-                'rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-all cursor-pointer',
+                'relative rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-colors cursor-pointer',
                 activeCategory === 'all'
-                  ? 'bg-[#C8FF00] text-[#0B1912]'
+                  ? 'text-[#0B1912]'
                   : 'border border-[#F5F7F2]/15 bg-[#12271C] text-[#93A89C] hover:text-[#F5F7F2]'
               )}
             >
-              All Stack
+              {activeCategory === 'all' && (
+                <motion.span
+                  layoutId="techFilterPill"
+                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                  className="absolute inset-0 rounded-full bg-[#C8FF00]"
+                />
+              )}
+              <span className="relative z-10">All Stack</span>
             </button>
-            {TECH_CATEGORIES.map((category) => (
-              <button
-                key={category.id}
-                type="button"
-                onClick={() => setActiveCategory(category.id)}
-                className={cn(
-                  'rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-all cursor-pointer',
-                  activeCategory === category.id
-                    ? 'bg-[#C8FF00] text-[#0B1912]'
-                    : 'border border-[#F5F7F2]/15 bg-[#12271C] text-[#93A89C] hover:text-[#F5F7F2]'
-                )}
-              >
-                {category.label}
-              </button>
-            ))}
+            {TECH_CATEGORIES.map((category) => {
+              const isActive = activeCategory === category.id;
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  onClick={() => setActiveCategory(category.id)}
+                  className={cn(
+                    'relative rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-colors cursor-pointer',
+                    isActive
+                      ? 'text-[#0B1912]'
+                      : 'border border-[#F5F7F2]/15 bg-[#12271C] text-[#93A89C] hover:text-[#F5F7F2]'
+                  )}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="techFilterPill"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 rounded-full bg-[#C8FF00]"
+                    />
+                  )}
+                  <span className="relative z-10">{category.label}</span>
+                </button>
+              );
+            })}
           </div>
         </motion.div>
 
-        {/* Connected Technology Ecosystem */}
-        <div className="mt-14 space-y-6">
-          {visibleCategories.map((category) => (
-            <motion.div
-              key={category.id}
-              variants={fadeInUp}
-              initial="hidden"
-              whileInView="visible"
-              viewport={VIEWPORT_CONFIG}
-              className="rounded-3xl border border-[#F5F7F2]/10 bg-[#12271C]/65 p-6 backdrop-blur-md sm:p-8"
-            >
-              <div className="flex flex-col justify-between gap-2 border-b border-[#F5F7F2]/10 pb-5 sm:flex-row sm:items-center">
-                <h3 className="font-display text-xl font-bold text-[#C8FF00]">
-                  {category.label}
-                </h3>
-                <p className="text-xs text-[#93A89C] sm:text-sm">
-                  {category.description}
-                </p>
-              </div>
-
-              <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
-                {category.items.map((tech) => (
-                  <div
-                    key={tech.name}
-                    className="group flex items-center gap-3.5 rounded-2xl border border-[#F5F7F2]/10 bg-[#0B1912]/90 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C8FF00]/50"
-                  >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#C8FF00]/25 bg-[#12271C] font-mono text-xs font-bold text-[#C8FF00] transition-colors group-hover:bg-[#C8FF00] group-hover:text-[#0B1912]">
-                      {tech.code}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate font-display text-sm font-semibold text-[#F5F7F2]">
-                        {tech.name}
-                      </p>
-                      <p className="truncate text-[11px] text-[#93A89C]">
-                        {tech.tag}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          ))}
-        </div>
+        {/* Streamlined Animated Grid */}
+        <motion.div
+          layout
+          className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+        >
+          <AnimatePresence mode="popLayout">
+            {visibleItems.map((tech, index) => (
+              <motion.div
+                key={`${tech.categoryLabel}-${tech.name}`}
+                layout
+                initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.92 }}
+                transition={{
+                  duration: 0.3,
+                  delay: Math.min(index * 0.02, 0.25),
+                  ease: EASE_PREMIUM,
+                }}
+                whileHover={{ y: -3, transition: { duration: 0.2 } }}
+                className="group flex items-center gap-3 rounded-2xl border border-[#F5F7F2]/10 bg-[#12271C]/75 p-3.5 backdrop-blur-sm transition-colors duration-300 hover:border-[#C8FF00]/50 hover:bg-[#12271C]"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#C8FF00]/25 bg-[#0B1912] font-mono text-[11px] font-bold text-[#C8FF00] transition-colors group-hover:bg-[#C8FF00] group-hover:text-[#0B1912]">
+                  {tech.code}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate font-display text-xs font-semibold text-[#F5F7F2] sm:text-sm">
+                    {tech.name}
+                  </p>
+                  <p className="truncate text-[10px] text-[#93A89C]">{tech.tag}</p>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       </div>
     </section>
   );
