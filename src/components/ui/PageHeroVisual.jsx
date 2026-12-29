@@ -1,6 +1,8 @@
-import { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { EASE_PREMIUM } from '../../animations/variants';
+import servicesHeroShowcase from '../../assets/services-hero-showcase.png';
+import workHeroShowcase from '../../assets/work-hero-showcase.png';
 import { useMouseParallax } from '../../hooks/useMouseParallax';
 
 export function PageHeroVisual({ variant = 'services' }) {
@@ -30,7 +32,11 @@ export function PageHeroVisual({ variant = 'services' }) {
         }}
         transition={{ type: 'spring', stiffness: 100, damping: 18 }}
         style={{ transformStyle: 'preserve-3d' }}
-        className="relative flex h-64 w-64 items-center justify-center sm:h-72 sm:w-72"
+        className={
+          variant === 'work' || variant === 'services' || variant === 'process'
+            ? 'relative flex w-full items-center justify-center'
+            : 'relative flex h-64 w-64 items-center justify-center sm:h-72 sm:w-72'
+        }
       >
         {variant === 'services' && <Services3DAbstract />}
         {variant === 'work' && <Work3DAbstract />}
@@ -42,429 +48,373 @@ export function PageHeroVisual({ variant = 'services' }) {
   );
 }
 
-/** Interactive 3D Dot-Matrix Earth with Cursor Scatter & Spring Reassembly */
+/** Showcase Image for Services Page Hero */
 function Services3DAbstract() {
-  const canvasRef = useRef(null);
+  return (
+    <motion.div
+      animate={{ y: [0, -6, 0] }}
+      transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+      className="relative flex h-full w-full items-center justify-center"
+    >
+      <img
+        src={servicesHeroShowcase}
+        alt="ByteBloom Studio web development, cloud sync, and engineering services"
+        className="h-auto w-full max-w-[400px] object-contain mix-blend-multiply drop-shadow-[0_20px_35px_rgba(11,25,18,0.16)]"
+      />
+    </motion.div>
+  );
+}
+
+/** Showcase Image for Work Page Hero */
+function Work3DAbstract() {
+  return (
+    <motion.div
+      animate={{ y: [0, -6, 0] }}
+      transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+      className="relative flex h-full w-full items-center justify-center"
+    >
+      <img
+        src={workHeroShowcase}
+        alt="ByteBloom Studio responsive website and mobile showcase"
+        className="h-auto w-full max-w-[440px] object-contain drop-shadow-[0_24px_45px_rgba(11,25,18,0.22)]"
+      />
+    </motion.div>
+  );
+}
+
+/** 5-Stage 60fps Motion Graphics Sequence for Process Page Hero */
+function Process3DAbstract() {
+  const [stage, setStage] = useState(0);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return undefined;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return undefined;
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const size = 360;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = size * dpr;
-    canvas.height = size * dpr;
-    ctx.scale(dpr, dpr);
-
-    const cx = size / 2;
-    const cy = size / 2;
-    const radius = 124;
-    const tilt = (21 * Math.PI) / 180;
-
-    // 1. Build offscreen 360x180 equirectangular land mask from real continent polygons
-    const continentsDeg = [
-      // North America
-      [
-        [-168, 65], [-140, 70], [-95, 70], [-78, 62], [-64, 46], [-74, 40],
-        [-81, 25], [-90, 29], [-97, 26], [-96, 19], [-84, 10], [-78, 9],
-        [-88, 14], [-105, 20], [-112, 30], [-122, 37], [-125, 49], [-140, 59], [-162, 55],
-      ],
-      // Greenland
-      [[-52, 60], [-42, 60], [-22, 70], [-20, 81], [-45, 83], [-68, 76], [-55, 68]],
-      // South America
-      [
-        [-78, 9], [-72, 12], [-60, 8], [-50, 1], [-35, -6], [-38, -14],
-        [-40, -22], [-53, -33], [-65, -43], [-68, -54], [-74, -52], [-73, -38],
-        [-71, -18], [-81, -5], [-79, 2],
-      ],
-      // Africa
-      [
-        [-17, 15], [-13, 28], [-6, 36], [10, 37], [25, 32], [33, 31],
-        [43, 12], [51, 12], [41, -2], [40, -15], [33, -26], [20, -35],
-        [15, -26], [12, -12], [9, 4], [2, 6], [-8, 5], [-16, 11],
-      ],
-      // Europe
-      [
-        [-9, 37], [-9, 43], [-2, 44], [-5, 49], [2, 51], [8, 54],
-        [5, 61], [18, 69], [30, 70], [42, 66], [40, 55], [32, 46],
-        [28, 41], [22, 38], [16, 38], [12, 44], [5, 43], [-4, 36],
-      ],
-      // Asia + India + SE Asia
-      [
-        [30, 41], [42, 42], [52, 40], [60, 52], [75, 66], [105, 74],
-        [140, 72], [170, 66], [162, 54], [142, 50], [132, 42], [122, 38],
-        [121, 31], [114, 22], [108, 16], [104, 2], [98, 14], [90, 22],
-        [80, 13], [77, 8], [72, 20], [67, 25], [56, 26], [48, 30], [36, 34],
-      ],
-      // Japan
-      [[130, 32], [136, 35], [141, 41], [145, 44], [141, 37], [134, 33]],
-      // Australia
-      [
-        [114, -22], [122, -17], [131, -12], [136, -15], [142, -11], [146, -18],
-        [153, -27], [150, -37], [140, -38], [131, -32], [115, -34], [113, -26],
-      ],
-    ];
-
-    const maskCanvas = document.createElement('canvas');
-    maskCanvas.width = 360;
-    maskCanvas.height = 180;
-    const mCtx = maskCanvas.getContext('2d');
-    if (mCtx) {
-      mCtx.fillStyle = '#000';
-      mCtx.fillRect(0, 0, 360, 180);
-      mCtx.fillStyle = '#fff';
-      continentsDeg.forEach((poly) => {
-        mCtx.beginPath();
-        poly.forEach(([lon, lat], idx) => {
-          const px = lon + 180;
-          const py = 90 - lat;
-          if (idx === 0) mCtx.moveTo(px, py);
-          else mCtx.lineTo(px, py);
-        });
-        mCtx.closePath();
-        mCtx.fill();
-      });
-    }
-    const maskData = mCtx ? mCtx.getImageData(0, 0, 360, 180).data : null;
-
-    // 2. Generate Fibonacci-sphere particles (dense 4200-dot 3D Earth)
-    const totalPoints = 4200;
-    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-    const particles = [];
-
-    for (let i = 0; i < totalPoints; i += 1) {
-      const y = 1 - (i / (totalPoints - 1)) * 2;
-      const rAtY = Math.sqrt(1 - y * y);
-      const theta = goldenAngle * i;
-      const x = Math.cos(theta) * rAtY;
-      const z = Math.sin(theta) * rAtY;
-
-      const lat = Math.asin(y);
-      const lon = Math.atan2(x, z);
-      const lonDeg = ((lon * 180) / Math.PI + 360 + 180) % 360;
-      const latDeg = (lat * 180) / Math.PI;
-      const mx = Math.min(359, Math.max(0, Math.floor(lonDeg)));
-      const my = Math.min(179, Math.max(0, Math.floor(90 - latDeg)));
-      const isLand = maskData ? maskData[(my * 360 + mx) * 4] > 128 : false;
-
-      particles.push({
-        lat,
-        lon,
-        isLand,
-        ox: 0,
-        oy: 0,
-        vx: 0,
-        vy: 0,
-      });
-    }
-
-    // Worldwide lead points
-    const leadHubs = [
-      { lat: 28.6, lon: 77.2 },
-      { lat: 51.5, lon: -0.1 },
-      { lat: 40.7, lon: -74.0 },
-      { lat: 37.7, lon: -122.4 },
-      { lat: 25.2, lon: 55.3 },
-      { lat: 1.35, lon: 103.8 },
-      { lat: -33.8, lon: 151.2 },
-      { lat: -23.5, lon: -46.6 },
-    ].map((h) => ({
-      lat: (h.lat * Math.PI) / 180,
-      lon: (h.lon * Math.PI) / 180,
-    }));
-
-    const project = (lat, lon, rotY) => {
-      const x0 = Math.cos(lat) * Math.sin(lon + rotY);
-      const y0 = Math.sin(lat);
-      const z0 = Math.cos(lat) * Math.cos(lon + rotY);
-
-      const y1 = y0 * Math.cos(tilt) - z0 * Math.sin(tilt);
-      const z1 = y0 * Math.sin(tilt) + z0 * Math.cos(tilt);
-
-      return {
-        x: cx + x0 * radius,
-        y: cy - y1 * radius,
-        z: z1,
-      };
-    };
-
-    // Pointer state for cursor-direction scatter
-    const pointer = {
-      active: false,
-      x: cx,
-      y: cy,
-      vx: 0,
-      vy: 0,
-      lastMoveTime: 0,
-    };
-
-    const handlePointerMove = (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width) * size;
-      const ny = ((e.clientY - rect.top) / rect.height) * size;
-      pointer.vx = nx - pointer.x;
-      pointer.vy = ny - pointer.y;
-      pointer.x = nx;
-      pointer.y = ny;
-      pointer.active = true;
-      pointer.lastMoveTime = performance.now();
-    };
-
-    const handlePointerLeave = () => {
-      pointer.active = false;
-      pointer.vx = 0;
-      pointer.vy = 0;
-    };
-
-    canvas.addEventListener('pointermove', handlePointerMove);
-    canvas.addEventListener('pointerleave', handlePointerLeave);
-
-    let angle = -0.8;
-    let rafId = 0;
-
-    const render = (time) => {
-      ctx.clearRect(0, 0, size, size);
-
-      // Decay pointer velocity when cursor stops moving so particles immediately reassemble
-      const isMoving = pointer.active && time - pointer.lastMoveTime < 90;
-      if (!isMoving) {
-        pointer.vx *= 0.8;
-        pointer.vy *= 0.8;
-      }
-
-      // Glowing atmospheric edge shadow around the dot-sphere rim
-      const rimAura = ctx.createRadialGradient(cx, cy, radius * 0.76, cx, cy, radius * 1.26);
-      rimAura.addColorStop(0, 'rgba(200, 255, 0, 0)');
-      rimAura.addColorStop(0.42, 'rgba(24, 90, 56, 0.14)');
-      rimAura.addColorStop(0.58, 'rgba(200, 255, 0, 0.36)');
-      rimAura.addColorStop(0.74, 'rgba(24, 90, 56, 0.16)');
-      rimAura.addColorStop(1, 'rgba(11, 25, 18, 0)');
-      ctx.fillStyle = rimAura;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius * 1.26, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Subtle glowing rim shadow ring right on the sphere edge
-      ctx.save();
-      ctx.shadowColor = 'rgba(200, 255, 0, 0.85)';
-      ctx.shadowBlur = 22;
-      ctx.strokeStyle = 'rgba(24, 90, 56, 0.38)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius + 1, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      // Update & render 3D dot-matrix Earth particles (ocean + continents)
-      const repelRadius = 78;
-      for (let i = 0; i < particles.length; i += 1) {
-        const pt = particles[i];
-        const p = project(pt.lat, pt.lon, angle);
-
-        // Apply cursor-direction scatter impulse when cursor is moving over particles
-        if (isMoving && p.z > -0.25) {
-          const curX = p.x + pt.ox;
-          const curY = p.y + pt.oy;
-          const dx = curX - pointer.x;
-          const dy = curY - pointer.y;
-          const dist = Math.hypot(dx, dy);
-
-          if (dist < repelRadius && dist > 0.1) {
-            const strength = (1 - dist / repelRadius) * 1.5;
-            pt.vx += pointer.vx * 0.38 * strength + (dx / dist) * 2.5 * strength;
-            pt.vy += pointer.vy * 0.38 * strength + (dy / dist) * 2.5 * strength;
-          }
-        }
-
-        // Spring-damper physics back to exact Earth shape
-        pt.vx += -pt.ox * 0.085;
-        pt.vy += -pt.oy * 0.085;
-        pt.vx *= 0.82;
-        pt.vy *= 0.82;
-        pt.ox += pt.vx;
-        pt.oy += pt.vy;
-
-        const depth = (p.z + 1) / 2; // 0 (back) -> 1 (front)
-        const drawX = p.x + pt.ox;
-        const drawY = p.y + pt.oy;
-
-        if (p.z < -0.15) {
-          // Subtle green back-hemisphere dots for 3D depth
-          ctx.fillStyle = pt.isLand
-            ? 'rgba(24, 90, 56, 0.26)'
-            : 'rgba(17, 66, 41, 0.16)';
-          ctx.beginPath();
-          ctx.arc(drawX, drawY, 0.65, 0, Math.PI * 2);
-          ctx.fill();
-          continue;
-        }
-
-        if (pt.isLand) {
-          const dotSize = 1.05 + depth * 0.85;
-          ctx.fillStyle =
-            depth > 0.72
-              ? `rgba(24, 90, 56, ${0.85 + depth * 0.15})`
-              : `rgba(11, 25, 18, ${0.7 + depth * 0.25})`;
-          ctx.beginPath();
-          ctx.arc(drawX, drawY, dotSize, 0, Math.PI * 2);
-          ctx.fill();
-
-          if (depth > 0.76) {
-            ctx.fillStyle = 'rgba(200, 255, 0, 0.75)';
-            ctx.beginPath();
-            ctx.arc(drawX, drawY, dotSize * 0.5, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        } else {
-          // Rich emerald-green tiny ocean dots forming the sphere
-          const oceanSize = 0.6 + depth * 0.45;
-          ctx.fillStyle = `rgba(24, 90, 56, ${0.38 + depth * 0.42})`;
-          ctx.beginPath();
-          ctx.arc(drawX, drawY, oceanSize, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // Worldwide lead points & pulsing beacons
-      const pulse = (time * 0.0022) % 1;
-      leadHubs.forEach((h, idx) => {
-        const p = project(h.lat, h.lon, angle);
-        if (p.z <= 0.1) return;
-
-        const dx = (p.x - cx) / radius;
-        const dy = (p.y - cy) / radius;
-        const tipX = p.x + dx * 12;
-        const tipY = p.y + dy * 12;
-
-        ctx.strokeStyle = 'rgba(200, 255, 0, 0.85)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-        ctx.lineTo(tipX, tipY);
-        ctx.stroke();
-
-        const localPulse = (pulse + idx * 0.14) % 1;
-        ctx.strokeStyle = `rgba(200, 255, 0, ${(1 - localPulse) * 0.75})`;
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.arc(tipX, tipY, 2.5 + localPulse * 8, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.save();
-        ctx.shadowColor = '#C8FF00';
-        ctx.shadowBlur = 10;
-        ctx.fillStyle = '#C8FF00';
-        ctx.beginPath();
-        ctx.arc(tipX, tipY, 2.8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      });
-
-      if (!reducedMotion) {
-        angle += 0.0038;
-        rafId = requestAnimationFrame(render);
-      }
-    };
-
-    rafId = requestAnimationFrame(render);
-    return () => {
-      cancelAnimationFrame(rafId);
-      canvas.removeEventListener('pointermove', handlePointerMove);
-      canvas.removeEventListener('pointerleave', handlePointerLeave);
-    };
+    const timer = setInterval(() => {
+      setStage((prev) => (prev + 1) % 5);
+    }, 2800);
+    return () => clearInterval(timer);
   }, []);
 
-  return (
-    <div className="relative flex h-full w-full items-center justify-center">
-      <canvas
-        ref={canvasRef}
-        aria-label="Interactive 3D dot-matrix Earth globe"
-        className="h-72 w-72 cursor-crosshair sm:h-88 sm:w-88"
-      />
-    </div>
-  );
-}
-
-/** 3D Stacked Isometric Glass Planes for Work */
-function Work3DAbstract() {
-  const layers = [
-    { z: -45, border: 'border-[#185A38]/40', bg: 'bg-[#0B1912]/70', delay: 0 },
-    { z: 0, border: 'border-[#C8FF00]/45', bg: 'bg-[#12271C]/75', delay: 0.3 },
-    { z: 45, border: 'border-[#C8FF00]/80', bg: 'bg-[#185A38]/45', delay: 0.6 },
+  const stageLabels = [
+    '01 • Idea Generation',
+    '02 • Planning & Wireframes',
+    '03 • UI/UX Design',
+    '04 • Development',
+    '05 • Final Implementation',
   ];
 
   return (
-    <div
-      className="relative flex h-full w-full items-center justify-center"
-      style={{ transformStyle: 'preserve-3d', transform: 'rotateX(52deg) rotateZ(-36deg)' }}
-    >
-      {layers.map((layer, idx) => (
-        <motion.div
-          key={idx}
-          animate={{
-            translateZ: [layer.z - 8, layer.z + 10, layer.z - 8],
-          }}
-          transition={{
-            duration: 4.5,
-            delay: layer.delay,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-          className={`absolute h-40 w-40 rounded-3xl border-2 ${layer.border} ${layer.bg} backdrop-blur-md shadow-[0_20px_45px_rgba(11,25,18,0.28)] sm:h-44 sm:w-44`}
-        >
-          {idx === 2 && (
-            <div className="flex h-full w-full items-center justify-center">
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
-                className="h-14 w-14 rounded-2xl border-2 border-[#C8FF00] bg-[#C8FF00]/20 shadow-[0_0_24px_rgba(200,255,0,0.4)]"
+    <div className="relative w-full max-w-[440px] overflow-hidden rounded-3xl border border-[#0B1912]/15 bg-[#0B1912] p-5 text-[#F5F7F2] shadow-[0_28px_65px_rgba(11,25,18,0.28)]">
+      <div className="bg-grid-dark pointer-events-none absolute inset-0 opacity-55" />
+
+      {/* Top Stage Indicator Bar */}
+      <div className="relative z-10 flex items-center justify-between gap-2 pb-4">
+        <span className="font-mono text-[11px] font-semibold text-[#C8FF00]">
+          {stageLabels[stage]}
+        </span>
+        <div className="flex items-center gap-1.5">
+          {stageLabels.map((label, idx) => (
+            <button
+              key={label}
+              type="button"
+              aria-label={label}
+              onClick={() => setStage(idx)}
+              className={
+                idx === stage
+                  ? 'h-1.5 w-5 rounded-full bg-[#C8FF00] transition-all cursor-pointer'
+                  : 'h-1.5 w-1.5 rounded-full bg-[#F5F7F2]/25 transition-all hover:bg-[#F5F7F2]/50 cursor-pointer'
+              }
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* 60fps Vector Stage Viewport */}
+      <div className="relative z-10 flex h-56 items-center justify-center overflow-hidden rounded-2xl border border-[#F5F7F2]/10 bg-[#101C17] p-4 sm:h-60">
+        <AnimatePresence mode="wait">
+          {stage === 0 && (
+            <motion.svg
+              key="stage-idea"
+              viewBox="0 0 320 200"
+              className="h-full w-full"
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 1.04 }}
+              transition={{ duration: 0.45, ease: EASE_PREMIUM }}
+            >
+              {/* Glowing radial behind lightbulb */}
+              <motion.circle
+                cx="160"
+                cy="92"
+                r="52"
+                fill="rgba(200,255,0,0.16)"
+                animate={{ r: [48, 58, 48], opacity: [0.5, 0.9, 0.5] }}
+                transition={{ duration: 2.2, repeat: Infinity }}
               />
-            </div>
+              {/* Lightbulb */}
+              <path
+                d="M160 44 C136 44, 120 62, 120 84 C120 100, 132 110, 138 122 L182 122 C188 110, 200 100, 200 84 C200 62, 184 44, 160 44 Z"
+                fill="#12271C"
+                stroke="#C8FF00"
+                strokeWidth="3"
+              />
+              <rect x="142" y="126" width="36" height="8" rx="4" fill="#C8FF00" />
+              <rect x="147" y="138" width="26" height="7" rx="3.5" fill="#185A38" />
+              <motion.path
+                d="M148 86 L156 74 L164 86 L172 74"
+                stroke="#C8FF00"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                fill="none"
+                animate={{ opacity: [0.5, 1, 0.5] }}
+                transition={{ duration: 1.4, repeat: Infinity }}
+              />
+              {/* Floating creative idea elements */}
+              <motion.rect
+                x="44"
+                y="46"
+                width="36"
+                height="26"
+                rx="6"
+                fill="#0B1912"
+                stroke="#185A38"
+                strokeWidth="2"
+                animate={{ y: [46, 38, 46] }}
+                transition={{ duration: 2.5, repeat: Infinity }}
+              />
+              <motion.circle
+                cx="256"
+                cy="62"
+                r="14"
+                fill="#0B1912"
+                stroke="#C8FF00"
+                strokeWidth="2"
+                animate={{ y: [0, -8, 0] }}
+                transition={{ duration: 2.2, repeat: Infinity }}
+              />
+              <motion.path
+                d="M236 138 L272 138 L254 112 Z"
+                fill="#185A38"
+                stroke="#C8FF00"
+                strokeWidth="2"
+                animate={{ y: [0, 6, 0] }}
+                transition={{ duration: 2.6, repeat: Infinity }}
+              />
+            </motion.svg>
           )}
-        </motion.div>
-      ))}
-    </div>
-  );
-}
 
-/** 3D Orbital Helix & Connected Energy Nodes for Process */
-function Process3DAbstract() {
-  const rings = [
-    { size: 'h-56 w-56', rx: 68, ry: 22, dur: 10, dir: 1, color: 'border-[#0B1912]/40' },
-    { size: 'h-48 w-48', rx: 68, ry: -32, dur: 14, dir: -1, color: 'border-[#185A38]/70' },
-    { size: 'h-40 w-40', rx: 68, ry: 55, dur: 8, dir: 1, color: 'border-[#C8FF00]' },
-  ];
+          {stage === 1 && (
+            <motion.svg
+              key="stage-plan"
+              viewBox="0 0 320 200"
+              className="h-full w-full"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.45, ease: EASE_PREMIUM }}
+            >
+              {/* Wireframe Browser Frame */}
+              <rect x="36" y="20" width="248" height="160" rx="14" fill="#0B1912" stroke="#185A38" strokeWidth="2" />
+              <line x1="36" y1="44" x2="284" y2="44" stroke="#185A38" strokeWidth="1.5" />
+              <circle cx="52" cy="32" r="3.5" fill="#C8FF00" />
+              <circle cx="64" cy="32" r="3.5" fill="#185A38" />
+              {/* Structured Layout Blocks */}
+              <motion.rect
+                x="52"
+                y="56"
+                width="136"
+                height="48"
+                rx="8"
+                fill="#12271C"
+                stroke="#C8FF00"
+                strokeWidth="1.8"
+                strokeDasharray="5 4"
+                initial={{ scale: 0.85, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.4 }}
+              />
+              <motion.rect
+                x="198"
+                y="56"
+                width="70"
+                height="48"
+                rx="8"
+                fill="#185A38"
+                fillOpacity="0.45"
+                initial={{ scale: 0.85, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.4, delay: 0.15 }}
+              />
+              {[0, 1, 2].map((col) => (
+                <motion.rect
+                  key={col}
+                  x={52 + col * 74}
+                  y="116"
+                  width="68"
+                  height="48"
+                  rx="8"
+                  fill="#12271C"
+                  stroke="#185A38"
+                  strokeWidth="1.5"
+                  initial={{ y: 126, opacity: 0 }}
+                  animate={{ y: 116, opacity: 1 }}
+                  transition={{ duration: 0.35, delay: 0.25 + col * 0.1 }}
+                />
+              ))}
+            </motion.svg>
+          )}
 
-  return (
-    <div className="relative flex h-full w-full items-center justify-center" style={{ transformStyle: 'preserve-3d' }}>
-      {/* Central dark sphere */}
-      <motion.div
-        animate={{ scale: [0.94, 1.06, 0.94] }}
-        transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
-        className="relative h-16 w-16 rounded-full bg-gradient-to-br from-[#185A38] via-[#0B1912] to-[#0B1912] shadow-[0_0_40px_rgba(200,255,0,0.45)] ring-2 ring-[#C8FF00]/70"
-      >
-        <span className="absolute right-3 top-3 h-3 w-3 rounded-full bg-[#C8FF00] blur-[1px]" />
-      </motion.div>
+          {stage === 2 && (
+            <motion.svg
+              key="stage-ui"
+              viewBox="0 0 320 200"
+              className="h-full w-full"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 1.04 }}
+              transition={{ duration: 0.45, ease: EASE_PREMIUM }}
+            >
+              {/* Design Canvas */}
+              <rect x="84" y="22" width="202" height="156" rx="14" fill="#0B1912" stroke="#185A38" strokeWidth="2" />
+              {/* Typography Aa Card */}
+              <motion.g
+                initial={{ x: -10, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                transition={{ duration: 0.4 }}
+              >
+                <rect x="100" y="38" width="66" height="58" rx="10" fill="#C8FF00" />
+                <text x="115" y="76" fill="#0B1912" fontSize="26" fontWeight="bold" fontFamily="sans-serif">
+                  Aa
+                </text>
+              </motion.g>
+              {/* Color Palette Swatches */}
+              {['#0B1912', '#185A38', '#C8FF00', '#F5F7F2'].map((hex, i) => (
+                <motion.rect
+                  key={hex}
+                  x={180 + (i % 2) * 44}
+                  y={38 + Math.floor(i / 2) * 32}
+                  width="36"
+                  height="24"
+                  rx="6"
+                  fill={hex}
+                  stroke="#F5F7F2"
+                  strokeOpacity="0.25"
+                  initial={{ scale: 0.7 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: i * 0.08 }}
+                />
+              ))}
+              {/* UI Button Component */}
+              <motion.rect
+                x="100"
+                y="116"
+                width="168"
+                height="42"
+                rx="10"
+                fill="#12271C"
+                stroke="#C8FF00"
+                strokeWidth="1.5"
+                animate={{ y: [116, 112, 116] }}
+                transition={{ duration: 2.2, repeat: Infinity }}
+              />
+              <rect x="114" y="130" width="76" height="14" rx="7" fill="#C8FF00" />
+              {/* Designer Character Silhouette */}
+              <circle cx="48" cy="72" r="14" fill="#F5F7F2" />
+              <path d="M26 168 L34 102 C36 92, 60 92, 62 102 L70 168 Z" fill="#C8FF00" />
+              <motion.line
+                x1="58"
+                y1="108"
+                x2="96"
+                y2="82"
+                stroke="#F5F7F2"
+                strokeWidth="6"
+                strokeLinecap="round"
+                animate={{ y2: [82, 72, 82] }}
+                transition={{ duration: 1.8, repeat: Infinity }}
+              />
+            </motion.svg>
+          )}
 
-      {/* 3D Orbiting Rings with Satellites */}
-      {rings.map((ring, i) => (
-        <motion.div
-          key={i}
-          animate={{ rotateZ: 360 * ring.dir }}
-          transition={{ duration: ring.dur, repeat: Infinity, ease: 'linear' }}
-          style={{
-            transform: `rotateX(${ring.rx}deg) rotateY(${ring.ry}deg)`,
-            transformStyle: 'preserve-3d',
-          }}
-          className={`absolute ${ring.size} rounded-full border-2 ${ring.color}`}
-        >
-          <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-[#C8FF00] shadow-[0_0_12px_#C8FF00]" />
-        </motion.div>
-      ))}
+          {stage === 3 && (
+            <motion.svg
+              key="stage-dev"
+              viewBox="0 0 320 200"
+              className="h-full w-full"
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -16 }}
+              transition={{ duration: 0.45, ease: EASE_PREMIUM }}
+            >
+              {/* Code Editor Window */}
+              <rect x="34" y="20" width="252" height="160" rx="14" fill="#0B1912" stroke="#185A38" strokeWidth="2" />
+              <text x="50" y="44" fill="#C8FF00" fontSize="13" fontWeight="bold" fontFamily="monospace">
+                &lt;/&gt; App.jsx
+              </text>
+              {[
+                { w: 140, c: '#C8FF00', y: 64 },
+                { w: 190, c: '#F5F7F2', y: 84 },
+                { w: 110, c: '#185A38', y: 104 },
+                { w: 170, c: '#C8FF00', y: 124 },
+                { w: 130, c: '#93A89C', y: 144 },
+              ].map((line, i) => (
+                <motion.rect
+                  key={line.y}
+                  x="50"
+                  y={line.y}
+                  height="8"
+                  rx="4"
+                  fill={line.c}
+                  initial={{ width: 0 }}
+                  animate={{ width: line.w }}
+                  transition={{ duration: 0.45, delay: i * 0.12, ease: EASE_PREMIUM }}
+                />
+              ))}
+              {/* Live Connected Node */}
+              <motion.circle
+                cx="256"
+                cy="144"
+                r="10"
+                fill="#C8FF00"
+                animate={{ scale: [1, 1.25, 1] }}
+                transition={{ duration: 1.4, repeat: Infinity }}
+              />
+            </motion.svg>
+          )}
+
+          {stage === 4 && (
+            <motion.svg
+              key="stage-launch"
+              viewBox="0 0 320 200"
+              className="h-full w-full"
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.45, ease: EASE_PREMIUM }}
+            >
+              {/* Desktop Monitor */}
+              <rect x="30" y="22" width="198" height="128" rx="12" fill="#0B1912" stroke="#C8FF00" strokeWidth="2.5" />
+              <rect x="114" y="150" width="30" height="18" fill="#185A38" />
+              <rect x="94" y="168" width="70" height="7" rx="3.5" fill="#C8FF00" />
+              {/* Rendered Website UI inside Monitor */}
+              <rect x="44" y="38" width="84" height="16" rx="4" fill="#C8FF00" />
+              <rect x="44" y="62" width="110" height="8" rx="4" fill="#F5F7F2" fillOpacity="0.8" />
+              <rect x="44" y="76" width="88" height="8" rx="4" fill="#93A89C" fillOpacity="0.6" />
+              <rect x="44" y="96" width="60" height="22" rx="11" fill="#185A38" />
+              <rect x="164" y="38" width="48" height="96" rx="8" fill="#12271C" stroke="#185A38" strokeWidth="1.5" />
+
+              {/* Companion Smartphone */}
+              <motion.g
+                initial={{ y: 14, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.5, delay: 0.15 }}
+              >
+                <rect x="214" y="54" width="72" height="122" rx="14" fill="#0B1912" stroke="#C8FF00" strokeWidth="2.5" />
+                <rect x="226" y="72" width="48" height="22" rx="6" fill="#C8FF00" />
+                <rect x="226" y="102" width="48" height="28" rx="6" fill="#185A38" />
+                <rect x="226" y="138" width="48" height="20" rx="6" fill="#12271C" />
+              </motion.g>
+            </motion.svg>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
@@ -502,36 +452,157 @@ function About3DAbstract() {
   );
 }
 
-/** 3D Concentric Signal Wave Rings for Contact */
+/** Animated Transparent Telephone Visual for Contact Page Hero */
 function Contact3DAbstract() {
   return (
-    <div
-      className="relative flex h-full w-full items-center justify-center"
-      style={{ transformStyle: 'preserve-3d', transform: 'rotateX(58deg)' }}
-    >
-      {[0, 1, 2, 3].map((ring) => (
+    <div className="relative flex h-full w-full items-center justify-center">
+      {/* Expanding Call Signal Waves */}
+      {[0, 1, 2].map((wave) => (
         <motion.div
-          key={ring}
-          initial={{ scale: 0.35, opacity: 0.9 }}
-          animate={{ scale: 1.35, opacity: 0 }}
+          key={wave}
+          initial={{ scale: 0.55, opacity: 0.7 }}
+          animate={{ scale: 1.45, opacity: 0 }}
           transition={{
-            duration: 3.2,
-            delay: ring * 0.8,
+            duration: 2.8,
+            delay: wave * 0.9,
             repeat: Infinity,
             ease: 'easeOut',
           }}
-          className="absolute h-52 w-52 rounded-full border-2 border-[#C8FF00] shadow-[0_0_20px_rgba(200,255,0,0.35)]"
+          className="pointer-events-none absolute h-52 w-52 rounded-full border-2 border-[#C8FF00]/75"
         />
       ))}
 
-      {/* Central Floating Beacon */}
-      <motion.div
-        animate={{ translateZ: [12, 36, 12] }}
-        transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-        className="flex h-16 w-16 items-center justify-center rounded-full bg-[#0B1912] ring-2 ring-[#C8FF00] shadow-[0_20px_40px_rgba(11,25,18,0.45)]"
+      {/* Floating Telephone SVG (100% Transparent Background) */}
+      <motion.svg
+        viewBox="0 0 260 240"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        animate={{ y: [0, -6, 0] }}
+        transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+        className="relative z-10 h-60 w-60 drop-shadow-[0_22px_35px_rgba(11,25,18,0.22)] sm:h-68 sm:w-68"
+        aria-label="Animated ByteBloom Studio telephone"
       >
-        <span className="h-4 w-4 rounded-full bg-[#C8FF00] shadow-[0_0_16px_#C8FF00]" />
-      </motion.div>
+        {/* Coiled Cord */}
+        <motion.path
+          d="M66 136 C42 146, 40 166, 62 172 C42 180, 44 198, 72 198"
+          stroke="#185A38"
+          strokeWidth="6"
+          strokeLinecap="round"
+          animate={{ pathLength: [0.92, 1, 0.92] }}
+          transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+        />
+
+        {/* Telephone Base Body */}
+        <path
+          d="M64 128 C64 114, 76 104, 92 104 L168 104 C184 104, 196 114, 196 128 L206 184 C208 196, 198 206, 184 206 L76 206 C62 206, 52 196, 54 184 Z"
+          fill="#0B1912"
+          stroke="#185A38"
+          strokeWidth="3"
+        />
+
+        {/* Base Top Highlight */}
+        <rect x="84" y="100" width="92" height="10" rx="5" fill="#185A38" />
+
+        {/* Glowing Center Dial / Keypad Ring */}
+        <circle
+          cx="130"
+          cy="158"
+          r="32"
+          fill="#12271C"
+          stroke="#C8FF00"
+          strokeWidth="2.5"
+        />
+        <motion.circle
+          cx="130"
+          cy="158"
+          r="21"
+          fill="#0B1912"
+          stroke="#185A38"
+          strokeWidth="2"
+          animate={{ rotate: [0, 20, 0] }}
+          transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+        />
+
+        {/* Dial Dots */}
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+          const rad = (deg * Math.PI) / 180;
+          const dx = 130 + Math.cos(rad) * 24;
+          const dy = 158 + Math.sin(rad) * 24;
+          return (
+            <circle
+              key={deg}
+              cx={dx}
+              cy={dy}
+              r="2.6"
+              fill={deg % 90 === 0 ? '#C8FF00' : '#93A89C'}
+            />
+          );
+        })}
+
+        {/* Center Lime Core */}
+        <motion.circle
+          cx="130"
+          cy="158"
+          r="7"
+          fill="#C8FF00"
+          animate={{ scale: [1, 1.25, 1], opacity: [0.85, 1, 0.85] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+        />
+
+        {/* Cradle Pillars */}
+        <rect x="86" y="88" width="14" height="18" rx="4" fill="#0B1912" stroke="#185A38" strokeWidth="2" />
+        <rect x="160" y="88" width="14" height="18" rx="4" fill="#0B1912" stroke="#185A38" strokeWidth="2" />
+
+        {/* Ringing Handset Receiver */}
+        <motion.g
+          style={{ originX: '130px', originY: '76px' }}
+          animate={{
+            y: [0, -7, -2, -7, 0],
+            rotate: [0, -5, 5, -4, 4, 0],
+          }}
+          transition={{
+            duration: 1.6,
+            repeat: Infinity,
+            repeatDelay: 1.4,
+            ease: 'easeInOut',
+          }}
+        >
+          <path
+            d="M48 78 C46 52, 84 42, 130 42 C176 42, 214 52, 212 78 C211 90, 198 96, 184 94 C172 92, 168 82, 164 76 C154 70, 106 70, 96 76 C92 82, 88 92, 76 94 C62 96, 49 90, 48 78 Z"
+            fill="#0B1912"
+            stroke="#C8FF00"
+            strokeWidth="3"
+          />
+          {/* Handset Accent Strip */}
+          <path
+            d="M92 54 C115 49, 145 49, 168 54"
+            stroke="#C8FF00"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+          {/* Left & Right Earpiece Cushions */}
+          <rect x="54" y="78" width="28" height="10" rx="5" fill="#185A38" />
+          <rect x="178" y="78" width="28" height="10" rx="5" fill="#185A38" />
+        </motion.g>
+
+        {/* Ringing Sound Arcs Above Handset */}
+        <motion.path
+          d="M52 44 C58 34, 68 28, 78 26"
+          stroke="#C8FF00"
+          strokeWidth="3"
+          strokeLinecap="round"
+          animate={{ opacity: [0, 1, 0], scale: [0.92, 1.06, 0.92] }}
+          transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 1.4 }}
+        />
+        <motion.path
+          d="M208 44 C202 34, 192 28, 182 26"
+          stroke="#C8FF00"
+          strokeWidth="3"
+          strokeLinecap="round"
+          animate={{ opacity: [0, 1, 0], scale: [0.92, 1.06, 0.92] }}
+          transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 1.4 }}
+        />
+      </motion.svg>
     </div>
   );
 }

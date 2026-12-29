@@ -142,9 +142,17 @@ export function TestimonialsSection() {
 
                 <div className="mt-8 flex flex-col justify-between gap-4 border-t border-[#0B1912]/10 pt-5 sm:flex-row sm:items-center">
                   <div className="flex items-center gap-3.5">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#185A38] font-display text-xs font-bold text-[#C8FF00]">
-                      {current.initials}
-                    </div>
+                    {current.avatar ? (
+                      <img
+                        src={current.avatar}
+                        alt={current.clientName}
+                        className="h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-[#185A38]/25"
+                      />
+                    ) : (
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#185A38] font-display text-xs font-bold text-[#C8FF00]">
+                        {current.initials}
+                      </div>
+                    )}
                     <div className="min-w-0">
                       <p className="truncate font-display text-sm font-bold text-[#0B1912] sm:text-base">
                         {current.clientName}

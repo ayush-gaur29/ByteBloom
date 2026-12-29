@@ -332,6 +332,8 @@ export function HomeOverview() {
                   <ProjectMockup
                     type={previewProjects[activeProjectIdx].mockupType}
                     title={previewProjects[activeProjectIdx].title}
+                    screenshot={previewProjects[activeProjectIdx].screenshot}
+                    url={previewProjects[activeProjectIdx].url}
                   />
                   <div className="mt-4 flex items-center justify-between gap-3 px-1">
                     <div>

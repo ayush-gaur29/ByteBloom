@@ -1,19 +1,47 @@
-export function ProjectMockup({ type }) {
+import { useState } from 'react';
+
+export function ProjectMockup({ type, title, screenshot, url }) {
+  const [isPortrait, setIsPortrait] = useState(false);
+  const domain = url ? url.replace(/^https?:\/\//, '').split('/')[0] : '';
+
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#0B1912]/12 bg-[#0B1912] p-4 sm:p-6">
+    <div className="relative overflow-hidden rounded-2xl border border-[#0B1912]/12 bg-[#0B1912] p-3.5 sm:p-5">
       {/* Desktop Window */}
       <div className="overflow-hidden rounded-xl border border-[#F5F7F2]/12 bg-[#12271C] shadow-xl transition-transform duration-500 group-hover:scale-[1.02]">
-        <div className="flex items-center justify-between border-b border-[#F5F7F2]/10 bg-[#0B1912] px-3.5 py-2.5">
+        <div className="flex items-center justify-between gap-3 border-b border-[#F5F7F2]/10 bg-[#0B1912] px-3.5 py-2.5">
           <div className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-[#F5F7F2]/25" />
             <span className="h-2 w-2 rounded-full bg-[#F5F7F2]/25" />
             <span className="h-2 w-2 rounded-full bg-[#C8FF00]" />
           </div>
-          <span className="h-2 w-8 rounded-full bg-[#185A38]" />
+          {domain ? (
+            <span className="truncate rounded-full bg-[#12271C] px-2.5 py-0.5 font-mono text-[10px] text-[#93A89C]">
+              {domain}
+            </span>
+          ) : (
+            <span className="h-2 w-8 rounded-full bg-[#185A38]" />
+          )}
         </div>
 
-        {/* Distinct UI preview per industry */}
-        <div className="p-4 sm:p-5">
+        {/* Real Front-Page Screenshot or Fallback Wireframe */}
+        {screenshot ? (
+          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0B1912]">
+            <img
+              src={screenshot}
+              alt={`${title || 'Project'} front page preview`}
+              loading="lazy"
+              onLoad={(e) => {
+                setIsPortrait(e.currentTarget.naturalHeight > e.currentTarget.naturalWidth);
+              }}
+              className={
+                isPortrait
+                  ? 'h-full w-full object-contain py-2 transition-transform duration-700 group-hover:scale-105'
+                  : 'h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105'
+              }
+            />
+          </div>
+        ) : (
+          <div className="p-4 sm:p-5">
           {type === 'ecommerce' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between rounded-lg bg-[#0B1912] p-3">
@@ -128,13 +156,14 @@ export function ProjectMockup({ type }) {
               </div>
             </div>
           )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Layered Mobile Preview Badge */}
       <div className="mt-3 flex items-center justify-between text-[10px] font-mono text-[#93A89C]">
         <span>RESPONSIVE DESKTOP + MOBILE UI</span>
-        <span className="text-[#C8FF00]">DEMO CONCEPT</span>
+        <span className="text-[#C8FF00]">{url ? 'LIVE PROJECT' : 'DEMO CONCEPT'}</span>
       </div>
     </div>
   );

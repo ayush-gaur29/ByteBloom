@@ -3,10 +3,21 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { EASE_PREMIUM, fadeInUp, VIEWPORT_CONFIG } from '../animations/variants';
 import { TECH_CATEGORIES } from '../data/techStack';
 import { cn } from '../utils/cn';
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from './ui/Pagination';
 import { SectionLabel } from './ui/SectionLabel';
+
+const TECH_PER_PAGE = 12;
 
 export function TechStackSection() {
   const [activeCategory, setActiveCategory] = useState('all');
+  const [currentPage, setCurrentPage] = useState(1);
 
   const visibleItems =
     activeCategory === 'all'
@@ -16,6 +27,18 @@ export function TechStackSection() {
       : TECH_CATEGORIES.filter((cat) => cat.id === activeCategory).flatMap((cat) =>
           cat.items.map((item) => ({ ...item, categoryLabel: cat.label }))
         );
+
+  const totalPages = Math.ceil(visibleItems.length / TECH_PER_PAGE);
+  const safePage = Math.min(currentPage, Math.max(1, totalPages));
+  const paginatedItems = visibleItems.slice(
+    (safePage - 1) * TECH_PER_PAGE,
+    safePage * TECH_PER_PAGE
+  );
+
+  const handleCategoryChange = (categoryId) => {
+    setActiveCategory(categoryId);
+    setCurrentPage(1);
+  };
 
   const activeCategoryMeta = TECH_CATEGORIES.find((cat) => cat.id === activeCategory);
 
@@ -51,7 +74,7 @@ export function TechStackSection() {
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => setActiveCategory('all')}
+              onClick={() => handleCategoryChange('all')}
               className={cn(
                 'relative rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-colors cursor-pointer',
                 activeCategory === 'all'
@@ -74,7 +97,7 @@ export function TechStackSection() {
                 <button
                   key={category.id}
                   type="button"
-                  onClick={() => setActiveCategory(category.id)}
+                  onClick={() => handleCategoryChange(category.id)}
                   className={cn(
                     'relative rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-colors cursor-pointer',
                     isActive
@@ -102,7 +125,7 @@ export function TechStackSection() {
           className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
         >
           <AnimatePresence mode="popLayout">
-            {visibleItems.map((tech, index) => (
+            {paginatedItems.map((tech, index) => (
               <motion.div
                 key={`${tech.categoryLabel}-${tech.name}`}
                 layout
@@ -130,6 +153,40 @@ export function TechStackSection() {
             ))}
           </AnimatePresence>
         </motion.div>
+
+        {totalPages > 1 && (
+          <Pagination className="mt-10">
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious
+                  tone="dark"
+                  disabled={safePage <= 1}
+                  onClick={() => setCurrentPage(safePage - 1)}
+                />
+              </PaginationItem>
+
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                <PaginationItem key={page}>
+                  <PaginationLink
+                    tone="dark"
+                    isActive={page === safePage}
+                    onClick={() => setCurrentPage(page)}
+                  >
+                    {page}
+                  </PaginationLink>
+                </PaginationItem>
+              ))}
+
+              <PaginationItem>
+                <PaginationNext
+                  tone="dark"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setCurrentPage(safePage + 1)}
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+        )}
       </div>
     </section>
   );

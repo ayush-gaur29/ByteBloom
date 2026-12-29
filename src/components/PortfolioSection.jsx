@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Layers, X } from 'lucide-react';
 import { EASE_PREMIUM, fadeInUp, VIEWPORT_CONFIG } from '../animations/variants';
@@ -6,11 +6,23 @@ import { PROJECTS } from '../data/projects';
 import { cn } from '../utils/cn';
 import { ProjectMockup } from './ProjectMockup';
 import { Button } from './ui/Button';
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from './ui/Pagination';
 import { SectionLabel } from './ui/SectionLabel';
+
+const ITEMS_PER_PAGE = 4;
 
 export function PortfolioSection() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [activeCategory, setActiveCategory] = useState('All');
+  const [currentPage, setCurrentPage] = useState(1);
+  const gridRef = useRef(null);
 
   const categories = ['All', ...Array.from(new Set(PROJECTS.map((p) => p.industry)))];
 
@@ -19,6 +31,25 @@ export function PortfolioSection() {
     activeCategory === 'All'
       ? PROJECTS.filter((p) => p.id !== featuredProject.id)
       : PROJECTS.filter((p) => p.industry === activeCategory);
+
+  const totalPages = Math.ceil(filteredProjects.length / ITEMS_PER_PAGE);
+  const safePage = Math.min(currentPage, Math.max(1, totalPages));
+  const paginatedProjects = filteredProjects.slice(
+    (safePage - 1) * ITEMS_PER_PAGE,
+    safePage * ITEMS_PER_PAGE
+  );
+
+  const handleCategoryChange = (category) => {
+    setActiveCategory(category);
+    setCurrentPage(1);
+  };
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    if (gridRef.current) {
+      gridRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
     <section
@@ -59,7 +90,7 @@ export function PortfolioSection() {
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => setActiveCategory(category)}
+                  onClick={() => handleCategoryChange(category)}
                   className={cn(
                     'relative rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-colors cursor-pointer',
                     isActive
@@ -95,6 +126,8 @@ export function PortfolioSection() {
             <ProjectMockup
               type={featuredProject.mockupType}
               title={featuredProject.title}
+              screenshot={featuredProject.screenshot}
+              url={featuredProject.url}
             />
           </div>
 
@@ -130,22 +163,33 @@ export function PortfolioSection() {
               ))}
             </div>
 
-            <div className="mt-7">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <Button
                 variant="forest"
                 onClick={() => setSelectedProject(featuredProject)}
               >
-                View Project
+                View Details
               </Button>
+              {featuredProject.url && (
+                <Button
+                  href={featuredProject.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="outlineDark"
+                >
+                  Live Site
+                </Button>
+              )}
             </div>
           </div>
           </motion.article>
         )}
 
         {/* Animated Filtered Project Grid */}
-        <motion.div layout className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project, index) => (
+        <div ref={gridRef} className="scroll-mt-28">
+          <motion.div layout className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
+            <AnimatePresence mode="popLayout">
+              {paginatedProjects.map((project, index) => (
               <motion.article
                 key={project.id}
                 layout
@@ -166,7 +210,12 @@ export function PortfolioSection() {
                 )}
               >
               <div>
-                <ProjectMockup type={project.mockupType} title={project.title} />
+                <ProjectMockup
+                  type={project.mockupType}
+                  title={project.title}
+                  screenshot={project.screenshot}
+                  url={project.url}
+                />
 
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -203,19 +252,64 @@ export function PortfolioSection() {
                   ))}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setSelectedProject(project)}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0B1912] transition-colors hover:text-[#185A38] cursor-pointer"
-                >
-                  <span>View Project</span>
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </button>
+                <div className="flex items-center gap-3">
+                  {project.url && (
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#0B1912]/15 bg-[#F5F7F2] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0B1912] transition-colors hover:border-[#0B1912] hover:bg-[#C8FF00]"
+                    >
+                      <span>Live</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProject(project)}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0B1912] transition-colors hover:text-[#185A38] cursor-pointer"
+                  >
+                    <span>Details</span>
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </button>
+                </div>
               </div>
             </motion.article>
             ))}
           </AnimatePresence>
         </motion.div>
+
+        {totalPages > 1 && (
+          <Pagination className="mt-12">
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious
+                  disabled={safePage <= 1}
+                  onClick={() => handlePageChange(safePage - 1)}
+                />
+              </PaginationItem>
+
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                <PaginationItem key={page}>
+                  <PaginationLink
+                    isActive={page === safePage}
+                    onClick={() => handlePageChange(page)}
+                  >
+                    {page}
+                  </PaginationLink>
+                </PaginationItem>
+              ))}
+
+              <PaginationItem>
+                <PaginationNext
+                  disabled={safePage >= totalPages}
+                  onClick={() => handlePageChange(safePage + 1)}
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+        )}
+        </div>
       </div>
 
       {/* Interactive Project Modal */}
@@ -266,6 +360,8 @@ export function PortfolioSection() {
                 <ProjectMockup
                   type={selectedProject.mockupType}
                   title={selectedProject.title}
+                  screenshot={selectedProject.screenshot}
+                  url={selectedProject.url}
                 />
               </div>
 
@@ -303,9 +399,20 @@ export function PortfolioSection() {
               </div>
 
               <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#F5F7F2]/10 pt-5">
-                <span className="text-xs text-[#93A89C]">
-                  Conceptual showcase — ready for your custom project.
-                </span>
+                {selectedProject.url ? (
+                  <Button
+                    href={selectedProject.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="outlineLight"
+                  >
+                    Visit Live Site
+                  </Button>
+                ) : (
+                  <span className="text-xs text-[#93A89C]">
+                    Conceptual showcase — ready for your custom project.
+                  </span>
+                )}
                 <Button
                   to="/contact"
                   variant="lime"
