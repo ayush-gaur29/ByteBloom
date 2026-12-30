@@ -339,7 +339,8 @@ export function HomeOverview() {
                     <div>
                       <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#185A38]">
                         {previewProjects[activeProjectIdx].industry} •{' '}
-                        {previewProjects[activeProjectIdx].badge}
+                        {previewProjects[activeProjectIdx].badge} •{' '}
+                        {previewProjects[activeProjectIdx].year}
                       </span>
                       <p className="font-display text-base font-bold text-[#0B1912]">
                         {previewProjects[activeProjectIdx].title}
@@ -381,9 +382,14 @@ export function HomeOverview() {
                         <h3 className="font-display text-sm font-bold text-[#0B1912] sm:text-base">
                           {project.title}
                         </h3>
-                        <span className="rounded-full bg-[#0B1912] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#C8FF00]">
-                          {project.industry}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="rounded-full border border-[#0B1912]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#185A38]">
+                            {project.year}
+                          </span>
+                          <span className="rounded-full bg-[#0B1912] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#C8FF00]">
+                            {project.industry}
+                          </span>
+                        </div>
                       </div>
                       <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#42594D] sm:text-sm">
                         {project.summary}

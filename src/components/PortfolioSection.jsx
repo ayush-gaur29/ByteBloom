@@ -134,7 +134,7 @@ export function PortfolioSection() {
           <div className="lg:col-span-5 lg:pl-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-[#0B1912] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#C8FF00]">
-                Featured Concept
+                Featured • {featuredProject.year}
               </span>
               <span className="rounded-full border border-[#0B1912]/15 px-3 py-1 text-[11px] font-semibold text-[#185A38]">
                 {featuredProject.industry}
@@ -341,6 +341,9 @@ export function PortfolioSection() {
 
               <div className="flex flex-wrap items-center gap-2 pr-10">
                 <span className="rounded-full bg-[#C8FF00] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0B1912]">
+                  {selectedProject.year}
+                </span>
+                <span className="rounded-full border border-[#F5F7F2]/15 px-3 py-1 text-[11px] font-medium text-[#F5F7F2]">
                   {selectedProject.badge}
                 </span>
                 <span className="rounded-full border border-[#F5F7F2]/15 px-3 py-1 text-[11px] font-medium text-[#93A89C]">

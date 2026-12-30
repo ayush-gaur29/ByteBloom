@@ -7,7 +7,7 @@ import {
   heroTextStagger,
   staggerContainer,
 } from '../animations/variants';
-import { ContactSection } from '../components/ContactSection';
+import { ContactBanner } from '../components/ContactBanner';
 import { ProcessSection } from '../components/ProcessSection';
 import { Button } from '../components/ui/Button';
 import { PageHeroVisual } from '../components/ui/PageHeroVisual';
@@ -128,7 +128,7 @@ export function ProcessPage() {
       </section>
 
       <ProcessSection />
-      <ContactSection />
+      <ContactBanner />
     </>
   );
 }

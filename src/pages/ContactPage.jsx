@@ -93,7 +93,7 @@ export function ContactPage() {
             <motion.a
               variants={fadeInUp}
               whileHover={{ y: -4, transition: { duration: 0.25, ease: EASE_PREMIUM } }}
-              href={`https://wa.me/91${STUDIO_INFO.whatsappPlaceholder}`}
+              href={`https://wa.me/${STUDIO_INFO.whatsappPlaceholder.replace(/[^\d]/g, '')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="group rounded-2xl border border-[#0B1912]/10 bg-white/85 p-5 shadow-[0_8px_24px_rgba(11,25,18,0.04)] backdrop-blur-sm transition-colors hover:border-[#185A38]/40"

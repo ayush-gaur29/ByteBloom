@@ -8,7 +8,7 @@ import {
   staggerContainer,
   VIEWPORT_CONFIG,
 } from '../animations/variants';
-import { ContactSection } from '../components/ContactSection';
+import { ContactBanner } from '../components/ContactBanner';
 import { ServicesSection } from '../components/ServicesSection';
 import { TechStackSection } from '../components/TechStackSection';
 import { Button } from '../components/ui/Button';
@@ -279,7 +279,7 @@ export function ServicesPage() {
       <TechStackSection />
 
       {/* Existing Contact Section */}
-      <ContactSection />
+      <ContactBanner />
     </>
   );
 }

@@ -6,7 +6,7 @@ export const PROJECTS = [
     industry: 'Websites',
     badge: 'Sports & Coaching',
     featured: true,
-    year: 'Live Project',
+    year: 'Concept',
     url: 'https://montoya-tennis-website.vercel.app/',
     screenshot: '/projects/montoya-tennis.jpg',
     summary:
@@ -21,7 +21,7 @@ export const PROJECTS = [
     industry: 'Websites',
     badge: 'Archive & Collection',
     featured: false,
-    year: 'Live Project',
+    year: 'Concept',
     url: 'https://armorer-firearms-cyan.vercel.app/',
     screenshot: '/projects/armorer-firearms.jpg',
     summary:
@@ -36,7 +36,7 @@ export const PROJECTS = [
     industry: 'Websites',
     badge: 'Bullion & Precious Metals',
     featured: false,
-    year: 'Live Project',
+    year: 'Concept',
     url: 'https://highlander-gold-and-silver.vercel.app/',
     screenshot: '/projects/highlander-gold-silver.png',
     summary:
@@ -50,32 +50,32 @@ export const PROJECTS = [
   {
     id: 'notech-systems',
     title: 'No-Tech HVAC',
-    industry: 'Mobile App UI',
-    badge: 'Field Service App',
+    industry: 'Websites',
+    badge: 'Field Service Web App',
     featured: false,
-    year: 'Live App UI',
+    year: 'Concept',
     url: 'https://notechsystems.pages.dev/get-started',
     screenshot: '/projects/notech-systems.png',
     summary:
-      'Clean mobile-first onboarding and service workflow UI built for HVAC field technicians and customer service requests.',
-    tags: ['Mobile UI', 'Onboarding Flow', 'React', 'Touch-First UX'],
+      'Responsive onboarding and service workflow web interface built for HVAC field technicians and customer service requests.',
+    tags: ['Web App UI', 'Onboarding Flow', 'React', 'Responsive UX'],
     mockupType: 'saas',
-    deliverables: ['Onboarding Screens', 'Mobile Workflow UI', 'Quick Action Cards'],
+    deliverables: ['Onboarding Screens', 'Web Workflow UI', 'Quick Action Cards'],
   },
   {
     id: 'archer-construx',
     title: 'Archerconstrux Services',
-    industry: 'Mobile App UI',
-    badge: 'Construction & Contracting',
+    industry: 'Websites',
+    badge: 'Construction Web Portal',
     featured: false,
-    year: 'Live App UI',
+    year: 'Concept',
     url: 'https://archerconstrux.pages.dev/',
     screenshot: '/projects/archer-construx.jpg',
     summary:
-      'Mobile-ready general contracting application interface highlighting residential and commercial construction services in Northwest Arkansas.',
-    tags: ['Mobile App UI', 'Service Portal', 'Tailwind CSS', 'Responsive'],
+      'Responsive general contracting web portal highlighting residential and commercial construction services in Northwest Arkansas.',
+    tags: ['Web Portal', 'Service Directory', 'Tailwind CSS', 'Responsive'],
     mockupType: 'construction',
-    deliverables: ['Service Directory UI', 'Project Inquiry Flow', 'Mobile Navigation'],
+    deliverables: ['Service Directory UI', 'Project Inquiry Flow', 'Responsive Navigation'],
   },
   {
     id: 'automedic',
@@ -83,7 +83,7 @@ export const PROJECTS = [
     industry: 'Mobile App UI',
     badge: 'Mobile Auto Mechanic',
     featured: false,
-    year: 'Live App UI',
+    year: 'Concept',
     url: 'https://automedic.pages.dev/',
     screenshot: '/projects/automedic.png',
     summary:
@@ -98,7 +98,7 @@ export const PROJECTS = [
     industry: 'Mobile App UI',
     badge: 'Food & Catering',
     featured: false,
-    year: 'Live App UI',
+    year: 'Concept',
     url: 'https://ocean-west-app-gilt.vercel.app/',
     screenshot: '/projects/ocean-west.png',
     summary:
@@ -113,7 +113,7 @@ export const PROJECTS = [
     industry: 'Mobile App UI',
     badge: 'Clean Energy App',
     featured: false,
-    year: 'Live App UI',
+    year: 'Concept',
     url: 'https://solar-depot-app.vercel.app/',
     screenshot: '/projects/solar-depot.png',
     summary:
@@ -128,7 +128,7 @@ export const PROJECTS = [
     industry: 'Mobile App UI',
     badge: 'Research & Publications',
     featured: false,
-    year: 'Live App UI',
+    year: 'Concept',
     url: 'https://optic-nerve-direct-research.vercel.app/',
     screenshot: '/projects/optic-nerve.png',
     summary:
@@ -143,7 +143,7 @@ export const PROJECTS = [
     industry: 'Mobile App UI',
     badge: 'Customer Portal',
     featured: false,
-    year: 'Live App UI',
+    year: 'Concept',
     url: 'https://cchomeimprovements.pages.dev/',
     screenshot: '/projects/cc-home-improvements.png',
     summary:
@@ -160,7 +160,7 @@ export const PROJECTS = [
     industry: 'UI Design',
     badge: 'Skincare & Aesthetics',
     featured: false,
-    year: 'Live UI',
+    year: 'Concept',
     url: 'https://dermae-ten.vercel.app/',
     screenshot: '/projects/dermae.png',
     summary:
@@ -175,7 +175,7 @@ export const PROJECTS = [
     industry: 'UI Design',
     badge: 'Talent Marketplace',
     featured: false,
-    year: 'Live UI',
+    year: 'Concept',
     url: 'https://dbpglobal.pages.dev/',
     screenshot: '/projects/dbp-global.png',
     summary:
@@ -190,7 +190,7 @@ export const PROJECTS = [
     industry: 'UI Design',
     badge: 'EdTech Platform',
     featured: false,
-    year: 'Live UI',
+    year: 'Concept',
     url: 'https://upskill-academy-peach.vercel.app/',
     screenshot: '/projects/upskill-academy.png',
     summary:
@@ -205,7 +205,7 @@ export const PROJECTS = [
     industry: 'UI Design',
     badge: 'Solar & Clean Tech',
     featured: false,
-    year: 'Live UI',
+    year: 'Concept',
     url: 'https://solar-eight-nu.vercel.app/',
     screenshot: '/projects/solar-eight.png',
     summary:
@@ -220,7 +220,7 @@ export const PROJECTS = [
     industry: 'UI Design',
     badge: 'Investment & Advisory',
     featured: false,
-    year: 'Live UI',
+    year: 'Concept',
     url: 'https://preciousmetals.vercel.app/',
     screenshot: '/projects/precious-metals.png',
     summary:
@@ -235,7 +235,7 @@ export const PROJECTS = [
     industry: 'UI Design',
     badge: 'AI SaaS Platform',
     featured: false,
-    year: 'Live UI',
+    year: 'Concept',
     url: 'https://vendasta.pages.dev/',
     screenshot: '/projects/vendasta.png',
     summary:

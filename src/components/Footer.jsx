@@ -91,9 +91,15 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="flex flex-col items-center justify-between gap-4 border-t border-[#F5F7F2]/10 pt-8 sm:flex-row">
-          <p className="text-xs text-[#93A89C]">
-            © {CURRENT_YEAR} ByteBloom Studio. All rights reserved.
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-[#93A89C]">
+            <p>© {CURRENT_YEAR} ByteBloom Studio. All rights reserved.</p>
+            <Link
+              to="/privacy-policy"
+              className="underline decoration-[#F5F7F2]/30 underline-offset-4 transition-colors hover:text-[#C8FF00]"
+            >
+              Privacy Policy
+            </Link>
+          </div>
 
           <button
             type="button"

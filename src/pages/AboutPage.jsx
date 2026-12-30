@@ -8,9 +8,10 @@ import {
   staggerContainer,
 } from '../animations/variants';
 import { ClientsSection } from '../components/ClientsSection';
-import { ContactSection } from '../components/ContactSection';
+import { ContactBanner } from '../components/ContactBanner';
 import { FaqSection } from '../components/FaqSection';
 import { StudioIntroSection } from '../components/StudioIntroSection';
+import { TeamSection } from '../components/TeamSection';
 import { WhyByteBloomSection } from '../components/WhyByteBloomSection';
 import { Button } from '../components/ui/Button';
 import { PageHeroVisual } from '../components/ui/PageHeroVisual';
@@ -131,10 +132,11 @@ export function AboutPage() {
       </section>
 
       <StudioIntroSection />
+      <TeamSection />
       <WhyByteBloomSection />
       <ClientsSection />
       <FaqSection />
-      <ContactSection />
+      <ContactBanner />
     </>
   );
 }

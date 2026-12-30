@@ -8,7 +8,7 @@ import {
   staggerContainer,
 } from '../animations/variants';
 import { ClientsSection } from '../components/ClientsSection';
-import { ContactSection } from '../components/ContactSection';
+import { ContactBanner } from '../components/ContactBanner';
 import { PortfolioSection } from '../components/PortfolioSection';
 import { TestimonialsSection } from '../components/TestimonialsSection';
 import { Button } from '../components/ui/Button';
@@ -19,7 +19,7 @@ const WORK_HIGHLIGHTS = [
   {
     icon: Layers,
     title: 'Category-Wise Showcase',
-    detail: 'Structured across e-commerce, SaaS dashboards, healthcare, real estate, and more.',
+    detail: 'Organized across Websites, Mobile App UI, and UI Design—spanning sports coaching, clean energy, construction, EdTech, and AI SaaS.',
   },
   {
     icon: MonitorSmartphone,
@@ -131,7 +131,7 @@ export function WorkPage() {
       <PortfolioSection />
       <ClientsSection />
       <TestimonialsSection />
-      <ContactSection />
+      <ContactBanner />
     </>
   );
 }

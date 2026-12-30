@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { CheckCircle2, Mail, MessageSquare, Send } from 'lucide-react';
 import { fadeInUp, VIEWPORT_CONFIG } from '../animations/variants';
 import { STUDIO_INFO } from '../data/navigation';
 import { SERVICES } from '../data/services';
+import { isSupabaseConfigured, supabase } from '../lib/supabaseClient';
 import { Button } from './ui/Button';
 import { SectionLabel } from './ui/SectionLabel';
 
@@ -19,6 +21,8 @@ export function ContactSection() {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   const validate = () => {
     const nextErrors = {};
@@ -34,15 +38,45 @@ export function ContactSection() {
     return nextErrors;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
+
     setErrors({});
-    setSubmitted(true);
+    setSubmitError('');
+
+    if (!isSupabaseConfigured || !supabase) {
+      setSubmitError('Supabase is not configured. Check your environment variables.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const { error } = await supabase.from('project_inquiries').insert([
+        {
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          company: formData.company.trim() || null,
+          service: formData.service,
+          details: formData.details.trim(),
+        },
+      ]);
+
+      if (error) {
+        setSubmitError(error.message || 'Unable to submit inquiry. Please try again.');
+        return;
+      }
+
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitError(err?.message || 'Network error. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (field) => (e) => {
@@ -101,7 +135,7 @@ export function ContactSection() {
               </a>
 
               <a
-                href={`tel:${STUDIO_INFO.whatsappPlaceholder}`}
+                href={`tel:${STUDIO_INFO.whatsappPlaceholder.replace(/\s+/g, '')}`}
                 className="group flex items-center gap-3.5 transition-opacity hover:opacity-80"
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B1912] text-[#C8FF00]">
@@ -167,14 +201,13 @@ export function ContactSection() {
                   <CheckCircle2 className="h-8 w-8" />
                 </span>
                 <h3 className="mt-6 font-display text-2xl font-bold text-[#0B1912] sm:text-3xl">
-                  Project brief captured locally.
+                  Project brief submitted.
                 </h3>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-[#42594D] sm:text-base">
                   Thank you, <span className="font-semibold text-[#0B1912]">{formData.name}</span>.
-                  This static demonstration preview validated your inquiry for{' '}
-                  <span className="font-semibold text-[#185A38]">{formData.service}</span>. In a
-                  live deployment, this form connects to your studio&apos;s API or
-                  email handler.
+                  Your inquiry for{' '}
+                  <span className="font-semibold text-[#185A38]">{formData.service}</span>{' '}
+                  has been saved to our database and we will get back to you shortly.
                 </p>
                 <div className="mt-8">
                   <Button
@@ -298,15 +331,33 @@ export function ContactSection() {
                   )}
                 </div>
 
+                {submitError && (
+                  <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+                    {submitError}
+                  </p>
+                )}
+
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                  <Button type="submit" variant="forest" showArrow={false}>
+                  <Button
+                    type="submit"
+                    variant="forest"
+                    showArrow={false}
+                    disabled={isSubmitting}
+                  >
                     <span className="inline-flex items-center gap-2">
-                      <span>Start a Project</span>
+                      <span>{isSubmitting ? 'Sending...' : 'Start a Project'}</span>
                       <Send className="h-4 w-4" />
                     </span>
                   </Button>
-                  <span className="font-mono text-[11px] text-[#42594D]">
-                    Frontend demo form • No external submission
+                  <span className="text-xs text-[#42594D]">
+                    By submitting, you agree to our{' '}
+                    <Link
+                      to="/privacy-policy"
+                      className="font-semibold text-[#185A38] underline underline-offset-4 hover:text-[#0B1912]"
+                    >
+                      Privacy Policy
+                    </Link>
+                    .
                   </span>
                 </div>
               </form>
